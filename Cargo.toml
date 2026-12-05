@@ -1,0 +1,98 @@
+[package]
+name = "opencode-search"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+
+[lib]
+name = "opencode_search"
+path = "src/lib.rs"
+
+[[bin]]
+name = "opencode-search"
+path = "src/main.rs"
+
+[dependencies]
+opencode-sdk = "0.1"
+# Context Explorer / AST Dependencies
+oxc_allocator = "0.137.0"
+oxc_ast = "0.137.0"
+oxc_parser = "0.137.0"
+oxc_span = "0.137.0"
+
+# Core dependencies
+thiserror = "2.0.17"
+anyhow = "1.0.103"
+
+# CLI
+clap = { version = "4.6.1", features = ["derive", "cargo", "env"] }
+indicatif = "0.17"
+
+# Database
+libsql = "0.6.0"
+obsidian-parser = "0.9.4"
+refined_type = "0.6.0"
+
+# Serialization
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.138"
+
+# Text processing
+unicode-segmentation = "1.13"
+regex = "1.12"
+
+# I/O
+memmap2 = "0.9"
+
+# Parallel processing
+rayon = "1.12.0"
+
+# FastEmbed for semantic embeddings (optional - fallback to hash-based if not available)
+fastembed = { version = "5", optional = true, default-features = false, features = ["ort-download-binaries", "hf-hub-rustls-tls"] }
+
+ignore = "0.4.26"
+dotenvy = "0.15.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+futures = "0.3"
+async-trait = "0.1.89"
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+serde_yaml = "0.9.34"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+criterion = { version = "0.5.1", features = ["async_tokio"] }
+proptest = "1.11.0"
+test-case = "3.3.1"
+assert_cmd = "2.2"
+predicates = "3.1"
+
+[features]
+default = []
+fastembed-embeddings = ["dep:fastembed"]
+full-search = ["fastembed-embeddings"]
+
+[[bench]]
+name = "differ_benchmark"
+harness = false
+
+[[bench]]
+name = "indexer_benchmark"
+harness = false
+
+[profile.dev]
+# Faster compile times during development
+debug = 1
+opt-level = 0
+
+[profile.release]
+# Optimize for size and speed
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.release-debug]
+inherits = "release"
+debug = true
+strip = false
